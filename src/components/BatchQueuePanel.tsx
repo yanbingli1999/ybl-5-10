@@ -405,6 +405,12 @@ const BatchQueuePanel: React.FC = () => {
 
         {activeTab === 'add' && (
           <div className="space-y-4">
+            {batchRunning && (
+              <div className="flex items-center gap-2 px-3 py-2 bg-amber-500/10 border border-amber-500/30 rounded-lg text-xs text-amber-400">
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                队列运行中，无法添加新任务
+              </div>
+            )}
             <div className="space-y-3">
               <div className="space-y-1">
                 <label className="text-xs text-slate-400">任务名称</label>
@@ -415,7 +421,8 @@ const BatchQueuePanel: React.FC = () => {
                     setNewItem((prev) => ({ ...prev, name: e.target.value }))
                   }
                   placeholder="输入实验名称"
-                  className="w-full px-3 py-2 bg-slate-800 border border-slate-600 rounded-lg text-slate-100 text-sm placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                  disabled={batchRunning}
+                  className="w-full px-3 py-2 bg-slate-800 border border-slate-600 rounded-lg text-slate-100 text-sm placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-cyan-500 disabled:opacity-50 disabled:cursor-not-allowed"
                 />
               </div>
 
@@ -429,7 +436,8 @@ const BatchQueuePanel: React.FC = () => {
                       materialId: e.target.value,
                     }))
                   }
-                  className="w-full px-3 py-2 bg-slate-800 border border-slate-600 rounded-lg text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  disabled={batchRunning}
+                  className="w-full px-3 py-2 bg-slate-800 border border-slate-600 rounded-lg text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {materials.map((m) => (
                     <option key={m.id} value={m.id}>
@@ -456,7 +464,8 @@ const BatchQueuePanel: React.FC = () => {
                       totalSteps: Number(e.target.value),
                     }))
                   }
-                  className="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-cyan-500"
+                  disabled={batchRunning}
+                  className="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-cyan-500 disabled:opacity-50 disabled:cursor-not-allowed"
                 />
               </div>
 
@@ -477,14 +486,15 @@ const BatchQueuePanel: React.FC = () => {
                       playbackSpeed: Number(e.target.value),
                     }))
                   }
-                  className="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-cyan-500"
+                  disabled={batchRunning}
+                  className="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-cyan-500 disabled:opacity-50 disabled:cursor-not-allowed"
                 />
               </div>
             </div>
 
             <button
               onClick={handleAddItem}
-              disabled={!newItem.name.trim()}
+              disabled={!newItem.name.trim() || batchRunning}
               className="w-full flex items-center justify-center gap-2 py-2.5 bg-cyan-500/90 hover:bg-cyan-500 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl transition-all text-sm font-medium shadow-lg shadow-cyan-500/20"
             >
               <Plus className="w-4 h-4" />
@@ -498,7 +508,8 @@ const BatchQueuePanel: React.FC = () => {
                   <button
                     key={m.id}
                     onClick={() => handleQuickAdd(m.id)}
-                    className="w-full flex items-center gap-2 py-2 px-3 bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-lg text-sm transition-colors"
+                    disabled={batchRunning}
+                    className="w-full flex items-center gap-2 py-2 px-3 bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-lg text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <Plus className="w-3.5 h-3.5 text-cyan-400" />
                     <span className="text-slate-200">{m.name}</span>

@@ -145,6 +145,9 @@ export function useBatchQueue() {
     setBatchRunning(true);
 
     const batchStartTime = performance.now();
+    const pendingItemIds = items
+      .filter((i) => i.status === 'pending')
+      .map((i) => i.id);
 
     for (const item of items) {
       if (cancelRef.current) break;
@@ -179,12 +182,17 @@ export function useBatchQueue() {
     setMode('idle');
 
     const finalItems = useSimulationStore.getState().batchQueue;
-    const totalSuccess = finalItems.filter(
+    const executedItems = finalItems.filter((i) =>
+      pendingItemIds.includes(i.id)
+    );
+    const totalSuccess = executedItems.filter(
       (i) => i.status === 'completed'
     ).length;
-    const totalFailed = finalItems.filter((i) => i.status === 'failed').length;
+    const totalFailed = executedItems.filter(
+      (i) => i.status === 'failed'
+    ).length;
     const totalTime = (performance.now() - batchStartTime) / 1000;
-    const overallMaxTemp = finalItems.reduce((max, i) => {
+    const overallMaxTemp = executedItems.reduce((max, i) => {
       const itemMax = i.result?.maxTemperature ?? 0;
       return itemMax > max ? itemMax : max;
     }, 0);
@@ -192,7 +200,7 @@ export function useBatchQueue() {
     const report: BatchReport = {
       id: `batch_${Date.now()}`,
       createdAt: Date.now(),
-      items: [...finalItems],
+      items: executedItems,
       totalSuccess,
       totalFailed,
       totalTime,
@@ -223,6 +231,27 @@ export function useBatchQueue() {
     setMode('idle');
   }, [setBatchRunning, setCurrentBatchItemId, setMode]);
 
+  const safeAddBatchQueueItem = useCallback(
+    (item: BatchQueueItem) => {
+      if (runningRef.current) return;
+      addBatchQueueItem(item);
+    },
+    [addBatchQueueItem]
+  );
+
+  const safeRemoveBatchQueueItem = useCallback(
+    (id: string) => {
+      if (runningRef.current) return;
+      removeBatchQueueItem(id);
+    },
+    [removeBatchQueueItem]
+  );
+
+  const safeClearBatchQueue = useCallback(() => {
+    if (runningRef.current) return;
+    clearBatchQueue();
+  }, [clearBatchQueue]);
+
   const loadReports = useCallback(async () => {
     try {
       const reports = await api.batchReports.getAll();
@@ -240,9 +269,9 @@ export function useBatchQueue() {
     startBatch,
     cancelBatch,
     loadReports,
-    addBatchQueueItem,
-    removeBatchQueueItem,
-    clearBatchQueue,
+    addBatchQueueItem: safeAddBatchQueueItem,
+    removeBatchQueueItem: safeRemoveBatchQueueItem,
+    clearBatchQueue: safeClearBatchQueue,
   };
 }
 
