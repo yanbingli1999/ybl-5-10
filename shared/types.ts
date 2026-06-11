@@ -56,3 +56,34 @@ export interface ExperimentResult {
 }
 
 export type SimulationMode = 'idle' | 'running' | 'paused' | 'finished';
+
+export interface BatchQueueItem {
+  id: string;
+  name: string;
+  materialId: string;
+  totalSteps: number;
+  playbackSpeed: number;
+  grid: GridConfig;
+  boundaryConditions: BoundaryConditions;
+  initialHeatSources: HeatSource[];
+  timeStep: number;
+  status: 'pending' | 'running' | 'completed' | 'failed';
+  result?: BatchQueueItemResult;
+}
+
+export interface BatchQueueItemResult {
+  maxTemperature: number;
+  timeElapsed: number;
+  success: boolean;
+  error?: string;
+}
+
+export interface BatchReport {
+  id: string;
+  createdAt: number;
+  items: BatchQueueItem[];
+  totalSuccess: number;
+  totalFailed: number;
+  totalTime: number;
+  overallMaxTemp: number;
+}

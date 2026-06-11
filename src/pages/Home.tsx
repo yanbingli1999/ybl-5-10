@@ -1,12 +1,13 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import ConfigPanel from '@/components/ConfigPanel';
 import HeatCanvas from '@/components/HeatCanvas';
 import ControlBar from '@/components/ControlBar';
 import Timeline from '@/components/Timeline';
 import ExperimentPanel from '@/components/ExperimentPanel';
+import BatchQueuePanel from '@/components/BatchQueuePanel';
 import useSimulationStore from '@/store/useSimulationStore';
 import api from '@/services/api';
-import { Flame } from 'lucide-react';
+import { Flame, FileText, ListOrdered } from 'lucide-react';
 
 export default function Home() {
   const {
@@ -16,6 +17,8 @@ export default function Home() {
     setSnapshots,
     currentExperimentId,
   } = useSimulationStore();
+
+  const [rightPanel, setRightPanel] = useState<'experiments' | 'batch'>('experiments');
 
   useEffect(() => {
     const loadInitialData = async () => {
@@ -64,6 +67,30 @@ export default function Home() {
           </div>
         </div>
         <div className="flex items-center gap-4 text-xs text-slate-400">
+          <div className="flex gap-1 bg-slate-800 rounded-lg p-1">
+            <button
+              onClick={() => setRightPanel('experiments')}
+              className={`flex items-center gap-1.5 py-1 px-2.5 rounded-md text-xs font-medium transition-all ${
+                rightPanel === 'experiments'
+                  ? 'bg-slate-700 text-white'
+                  : 'text-slate-400 hover:text-slate-300'
+              }`}
+            >
+              <FileText className="w-3.5 h-3.5" />
+              实验管理
+            </button>
+            <button
+              onClick={() => setRightPanel('batch')}
+              className={`flex items-center gap-1.5 py-1 px-2.5 rounded-md text-xs font-medium transition-all ${
+                rightPanel === 'batch'
+                  ? 'bg-slate-700 text-white'
+                  : 'text-slate-400 hover:text-slate-300'
+              }`}
+            >
+              <ListOrdered className="w-3.5 h-3.5" />
+              批量队列
+            </button>
+          </div>
           <span className="px-2 py-1 bg-slate-800 rounded-md">v1.0.0</span>
         </div>
       </header>
@@ -77,7 +104,7 @@ export default function Home() {
           <ControlBar />
         </div>
 
-        <ExperimentPanel />
+        {rightPanel === 'experiments' ? <ExperimentPanel /> : <BatchQueuePanel />}
       </div>
     </div>
   );

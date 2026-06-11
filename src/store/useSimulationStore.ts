@@ -8,6 +8,8 @@ import type {
   TemperatureSnapshot,
   ExperimentResult,
   SimulationMode,
+  BatchQueueItem,
+  BatchReport,
 } from '@shared/types';
 
 interface SimulationState {
@@ -37,7 +39,12 @@ interface SimulationState {
   
   currentExperimentId: string | null;
   hoveredCell: { x: number; y: number } | null;
-  
+
+  batchQueue: BatchQueueItem[];
+  batchRunning: boolean;
+  batchReports: BatchReport[];
+  currentBatchItemId: string | null;
+
   setMode: (mode: SimulationMode) => void;
   setCurrentStep: (step: number) => void;
   setCurrentTemperature: (temp: number[][]) => void;
@@ -68,7 +75,17 @@ interface SimulationState {
   setFavorites: (favorites: ExperimentResult[]) => void;
   setCurrentExperimentId: (id: string | null) => void;
   setHoveredCell: (cell: { x: number; y: number } | null) => void;
-  
+
+  setBatchQueue: (items: BatchQueueItem[]) => void;
+  addBatchQueueItem: (item: BatchQueueItem) => void;
+  removeBatchQueueItem: (id: string) => void;
+  updateBatchQueueItem: (id: string, updates: Partial<BatchQueueItem>) => void;
+  clearBatchQueue: () => void;
+  setBatchRunning: (running: boolean) => void;
+  setBatchReports: (reports: BatchReport[]) => void;
+  addBatchReport: (report: BatchReport) => void;
+  setCurrentBatchItemId: (id: string | null) => void;
+
   reset: () => void;
 }
 
@@ -121,6 +138,11 @@ export const useSimulationStore = create<SimulationState>((set, get) => ({
   
   currentExperimentId: null,
   hoveredCell: null,
+
+  batchQueue: [],
+  batchRunning: false,
+  batchReports: [],
+  currentBatchItemId: null,
   
   setMode: (mode) => set({ mode }),
   setCurrentStep: (step) => set({ currentStep: step }),
@@ -181,6 +203,26 @@ export const useSimulationStore = create<SimulationState>((set, get) => ({
   setFavorites: (favorites) => set({ favorites }),
   setCurrentExperimentId: (id) => set({ currentExperimentId: id }),
   setHoveredCell: (cell) => set({ hoveredCell: cell }),
+
+  setBatchQueue: (items) => set({ batchQueue: items }),
+  addBatchQueueItem: (item) =>
+    set((state) => ({ batchQueue: [...state.batchQueue, item] })),
+  removeBatchQueueItem: (id) =>
+    set((state) => ({
+      batchQueue: state.batchQueue.filter((item) => item.id !== id),
+    })),
+  updateBatchQueueItem: (id, updates) =>
+    set((state) => ({
+      batchQueue: state.batchQueue.map((item) =>
+        item.id === id ? { ...item, ...updates } : item
+      ),
+    })),
+  clearBatchQueue: () => set({ batchQueue: [] }),
+  setBatchRunning: (running) => set({ batchRunning: running }),
+  setBatchReports: (reports) => set({ batchReports: reports }),
+  addBatchReport: (report) =>
+    set((state) => ({ batchReports: [report, ...state.batchReports] })),
+  setCurrentBatchItemId: (id) => set({ currentBatchItemId: id }),
   
   reset: () =>
     set((state) => ({

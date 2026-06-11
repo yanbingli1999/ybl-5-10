@@ -3,6 +3,7 @@ import type {
   ExperimentConfig,
   TemperatureSnapshot,
   ExperimentResult,
+  BatchReport,
 } from '@shared/types';
 
 interface ApiResponse<T> {
@@ -95,11 +96,26 @@ export const favoritesApi = {
     }),
 };
 
+export const batchReportsApi = {
+  getAll: () => request<BatchReport[]>('/batch-reports'),
+  get: (id: string) => request<BatchReport>(`/batch-reports/${id}`),
+  create: (report: BatchReport) =>
+    request<BatchReport>('/batch-reports', {
+      method: 'POST',
+      body: JSON.stringify(report),
+    }),
+  delete: (id: string) =>
+    request<void>(`/batch-reports/${id}`, {
+      method: 'DELETE',
+    }),
+};
+
 export const api = {
   materials: materialsApi,
   experiments: experimentsApi,
   snapshots: snapshotsApi,
   favorites: favoritesApi,
+  batchReports: batchReportsApi,
 };
 
 export default api;
